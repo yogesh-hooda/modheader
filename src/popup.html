@@ -1,0 +1,539 @@
+<!doctype html>
+<head>
+  <link href="styles/angular-material.min.css" rel="stylesheet" type="text/css">
+  <link href="styles/style.css" rel="stylesheet" type="text/css">
+  <meta name="viewport" content="initial-scale=1" />
+  <script src="scripts/angular.min.js"></script>
+  <script src="scripts/angular-animate.min.js"></script>
+  <script src="scripts/angular-aria.min.js"></script>
+  <script src="scripts/angular-material.min.js"></script>
+  <script src="scripts/main.js"></script>
+</head>
+<body ng-csp ng-app="modheader-popup" ng-controller="AppController">
+  <md-toolbar>
+    <div class="md-toolbar-tools">
+      <md-button class="md-icon-button" aria-label="Settings" md-no-ink
+        ng-click="toggleSidenav()">
+        <md-icon md-svg-src="images/ic_menu_18px.svg"></md-icon>
+      </md-button>
+      <h2>
+        <span>
+          <md-input-container md-no-float>
+            <input ng-model="dataSource.selectedProfile.title" type="text"
+              placeholder="Profile name"
+              class="profile-title">
+          </md-input-container>
+        </span>
+      </h2>
+      <span flex></span>
+
+      <md-button class="md-icon-button" aria-label="Lock to tab" md-no-ink
+      ng-show="!dataSource.lockedTabId" ng-click="dataSource.lockToTab()">
+        <md-icon md-svg-src="images/ic_lock_18px.svg"></md-icon>
+      </md-button>
+
+      <md-button class="md-icon-button" aria-label="Unlock tab" md-no-ink
+      ng-show="dataSource.lockedTabId" ng-click="dataSource.unlockAllTab()">
+        <md-icon md-svg-src="images/ic_lock_open_18px.svg"></md-icon>
+      </md-button>
+
+      <md-button class="md-icon-button" aria-label="Pause" md-no-ink
+      ng-show="!dataSource.isPaused" ng-click="dataSource.pause()">
+        <md-icon md-svg-src="images/ic_pause_18px.svg"></md-icon>
+      </md-button>
+
+      <md-button class="md-icon-button" aria-label="Play" md-no-ink
+      ng-show="dataSource.isPaused" ng-click="dataSource.play()">
+        <md-icon md-svg-src="images/ic_play_arrow_18px.svg"></md-icon>
+      </md-button>
+
+      <md-menu md-position-mode="target-right target">
+        <md-button class="md-icon-button" aria-label="Add" md-no-ink ng-click="$mdOpenMenu($event)">
+          <md-icon md-svg-src="images/ic_add_18px.svg"></md-icon>
+        </md-button>
+        <md-menu-content width="4" >
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="dataSource.addHeader(dataSource.selectedProfile.headers)">
+              Request header
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="dataSource.addCookie(dataSource.selectedProfile.cookies)">
+              Cookie
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="dataSource.addHeader(dataSource.selectedProfile.respHeaders)">
+              Response header
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="dataSource.addFilter(dataSource.selectedProfile.filters)">
+              Filter
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="dataSource.addRedirect(dataSource.selectedProfile.redirects)">
+              Redirect URL
+            </md-button>
+          </md-menu-item>
+        </md-menu-content>
+      </md-menu>
+      
+      <md-menu md-position-mode="target-right target">
+        <md-button class="md-icon-button" aria-label="More" ng-click="$mdOpenMenu($event)">
+          <md-icon md-svg-src="images/ic_more_vert_18px.svg"></md-icon>
+        </md-button>
+        <md-menu-content width="4" >
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="profileService.openSettings($event, dataSource.selectedProfile)">
+              <md-icon md-svg-src="images/ic_settings_24px.svg"></md-icon>
+              Profile settings
+            </md-button>
+          </md-menu-item>
+          <md-menu-divider></md-menu-divider>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="profileService.deleteProfile(dataSource.selectedProfile)">
+              <md-icon md-svg-src="images/ic_delete_black_24px.svg"
+                md-menu-align-target></md-icon>
+              Delete profile
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="profileService.cloneProfile(dataSource.selectedProfile)">
+              <md-icon md-svg-src="images/ic_content_copy_black_24px.svg"></md-icon>
+              Clone profile
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="profileService.exportProfile($event, dataSource.selectedProfile)">
+              <md-icon md-svg-src="images/ic_file_download_24px.svg"></md-icon>
+              Export profile
+            </md-button>
+          </md-menu-item>
+          <md-menu-item>
+            <md-button md-no-ink
+                ng-click="profileService.importProfile($event, dataSource.selectedProfile)">
+              <md-icon md-svg-src="images/ic_file_upload_24px.svg"></md-icon>
+              Import profile
+            </md-button>
+          </md-menu-item>
+        </md-menu-content>
+      </md-menu>
+    </div>
+    <div class="info-section" ng-show="dataSource.isPaused">
+      ModHeader is paused
+      <md-button aria-label="Play" md-no-ink ng-click="dataSource.play()">
+        <md-icon md-svg-src="images/ic_play_arrow_18px.svg"></md-icon>
+        Click to unpause
+      </md-button>
+    </div>
+    <div class="info-section" ng-show="dataSource.lockedTabId && !dataSource.isPaused">
+      Tab lock is active 
+      <md-button aria-label="Tab" md-no-ink ng-click="dataSource.unlockAllTab()">
+        <md-icon md-svg-src="images/ic_lock_open_18px.svg"></md-icon>
+        Click to unlock tab
+      </md-button>
+    </div>
+  </md-toolbar>
+  <md-sidenav md-no-ink class="md-sidenav-left md-whiteframe-z2" md-component-id="left">
+    <md-toolbar class="md-theme-indigo">
+      <div class="md-toolbar-tools">
+        <md-button md-no-ink class="md-icon-button" aria-label="Settings"
+          ng-click="toggleSidenav()">
+          <md-icon md-svg-src="images/ic_arrow_back_18px.svg"></md-icon>
+        </md-button>
+      </div>
+    </md-toolbar>
+    <md-list>
+      <md-list-item ng-repeat="profile in dataSource.profiles"
+        ng-click="profileService.selectProfile(profile)">
+        <md-checkbox aria-label="{{profile.title}}" md-no-ink
+          ng-checked="profile == dataSource.selectedProfile">
+        </md-checkbox>
+        <p>{{profile.title}}</p>
+      </md-list-item>
+      <md-list-item ng-click="profileService.addProfile()">
+        <md-icon md-svg-src="images/ic_add_18px.svg"></md-icon>
+        <p>Add Profile</p>
+      </md-list-item>
+      <md-list-item ng-click="profileService.openCloudBackup($event)">
+        <md-icon md-svg-src="images/ic_cloud_download_18px.svg"></md-icon>
+        <p>Cloud backup</p>
+      </md-list-item>
+      <md-list-item ng-click="openLink('https://mod-header.appspot.com/help.html')">
+        <md-icon md-svg-src="images/ic_help_24px.svg"></md-icon>
+        <p>Help</p>
+      </md-list-item>
+    </md-list>
+  </md-sidenav>
+  <md-content class="main-content" ng-if="dataSource.selectedProfile" ng-class="{disabled: dataSource.isPaused}">
+    <section class="header-section">
+      <div class="section-title">Request Headers</div>
+      <div class="section-hint">
+        Add HTTP request headers to modify on outgoing requests.
+        Chrome MV3 cannot modify protected headers such as Origin or Host.
+        Use a custom header (e.g. x-test) to verify rules are working.
+      </div>
+      <div class="rule-table">
+        <div class="rule-table-header" layout="row" layout-align="start center"
+          ng-controller="SortingController as sortCtrl">
+          <span class="rule-col-enabled" aria-hidden="true"></span>
+          <a class="rule-col-name" flex
+            ng-click="sortCtrl.order(dataSource.selectedProfile, 'name', 'headers')">
+            Name
+            <span class="sortorder"
+              ng-if="dataSource.predicate === 'name'"
+              ng-class="{reverse: dataSource.reverse}"></span>
+          </a>
+          <a class="rule-col-value" flex
+            ng-click="sortCtrl.order(dataSource.selectedProfile, 'value', 'headers')">
+            Value
+            <span class="sortorder"
+              ng-if="dataSource.predicate === 'value'"
+              ng-class="{reverse: dataSource.reverse}"></span>
+          </a>
+          <a class="rule-col-comment" flex
+            ng-if="!dataSource.selectedProfile.hideComment"
+            ng-click="sortCtrl.order(dataSource.selectedProfile, 'comment', 'headers')">
+            Comment
+            <span class="sortorder"
+              ng-if="dataSource.predicate === 'comment'"
+              ng-class="{reverse: dataSource.reverse}"></span>
+          </a>
+          <span class="rule-col-action" aria-hidden="true"></span>
+        </div>
+
+        <div class="rule-empty" ng-if="!dataSource.selectedProfile.headers.length">
+          <md-icon md-svg-src="images/ic_add_24px.svg" class="rule-empty-icon"></md-icon>
+          <p>No request headers</p>
+          <span>Click below to add your first request header</span>
+        </div>
+
+        <div ng-repeat="header in dataSource.selectedProfile.headers track by $index"
+          class="rule-row" layout="row" layout-align="start center">
+          <md-checkbox ng-model="header.enabled" md-no-ink
+            class="rule-col-enabled rule-checkbox"
+            aria-label="Enable request header"></md-checkbox>
+          <div class="rule-field rule-col-name" flex>
+            <input class="rule-input"
+              list="request-header-names"
+              ng-model="header.name"
+              type="text"
+              aria-label="Request header name"
+              placeholder="Header name">
+          </div>
+          <div class="rule-field rule-col-value" flex>
+            <input class="rule-input"
+              ng-model="header.value"
+              type="text"
+              aria-label="Request header value"
+              placeholder="Header value">
+          </div>
+          <div class="rule-field rule-col-comment" flex
+            ng-if="!dataSource.selectedProfile.hideComment">
+            <input class="rule-input"
+              ng-model="header.comment"
+              type="text"
+              aria-label="Request header comment"
+              placeholder="Comment">
+          </div>
+          <md-button class="md-icon-button rule-col-action rule-remove-btn" md-no-ink
+            aria-label="Remove request header"
+            ng-click="dataSource.removeHeader(dataSource.selectedProfile.headers, header)">
+            <md-icon md-svg-icon="md-close" class="remove-button-icon"></md-icon>
+          </md-button>
+        </div>
+
+        <div class="rule-table-footer">
+          <md-button class="rule-add-btn" md-no-ink
+            layout="row" layout-align="center center"
+            aria-label="Add request header"
+            ng-click="dataSource.addHeader(dataSource.selectedProfile.headers)">
+            <md-icon md-svg-src="images/ic_add_18px.svg"></md-icon>
+            <span>Add request header</span>
+          </md-button>
+        </div>
+      </div>
+    </section>
+
+    <section class="header-section">
+      <div class="section-title">Cookies</div>
+      <div class="section-hint">
+        Amend the request <code>Cookie</code> header.
+        <span ng-if="dataSource.selectedProfile.cookieMode !== 'set'">
+          Cookies are appended to existing values (e.g. <code>; name=value</code>).
+        </span>
+        <span ng-if="dataSource.selectedProfile.cookieMode === 'set'">
+          Cookies replace the entire <code>Cookie</code> header.
+        </span>
+        Change mode in Profile settings.
+      </div>
+      <div class="rule-table">
+        <div class="rule-table-header" layout="row" layout-align="start center"
+          ng-controller="SortingController as sortCtrl">
+          <span class="rule-col-enabled" aria-hidden="true"></span>
+          <a class="rule-col-name" flex
+            ng-click="sortCtrl.order(dataSource.selectedProfile, 'name', 'cookies')">
+            Name
+            <span class="sortorder"
+              ng-if="dataSource.predicate === 'name'"
+              ng-class="{reverse: dataSource.reverse}"></span>
+          </a>
+          <a class="rule-col-value" flex
+            ng-click="sortCtrl.order(dataSource.selectedProfile, 'value', 'cookies')">
+            Value
+            <span class="sortorder"
+              ng-if="dataSource.predicate === 'value'"
+              ng-class="{reverse: dataSource.reverse}"></span>
+          </a>
+          <a class="rule-col-comment" flex
+            ng-if="!dataSource.selectedProfile.hideComment"
+            ng-click="sortCtrl.order(dataSource.selectedProfile, 'comment', 'cookies')">
+            Comment
+            <span class="sortorder"
+              ng-if="dataSource.predicate === 'comment'"
+              ng-class="{reverse: dataSource.reverse}"></span>
+          </a>
+          <span class="rule-col-action" aria-hidden="true"></span>
+        </div>
+
+        <div class="rule-empty" ng-if="!dataSource.selectedProfile.cookies.length">
+          <md-icon md-svg-src="images/ic_add_24px.svg" class="rule-empty-icon"></md-icon>
+          <p>No cookies configured</p>
+          <span>Click below to add a cookie to outgoing requests</span>
+        </div>
+
+        <div ng-repeat="cookie in dataSource.selectedProfile.cookies track by $index"
+          class="rule-row" layout="row" layout-align="start center">
+          <md-checkbox ng-model="cookie.enabled" md-no-ink
+            class="rule-col-enabled rule-checkbox"
+            aria-label="Enable cookie"></md-checkbox>
+          <div class="rule-field rule-col-name" flex>
+            <input class="rule-input"
+              ng-model="cookie.name"
+              type="text"
+              aria-label="Cookie name"
+              placeholder="Cookie name">
+          </div>
+          <div class="rule-field rule-col-value" flex>
+            <input class="rule-input"
+              ng-model="cookie.value"
+              type="text"
+              aria-label="Cookie value"
+              placeholder="Cookie value">
+          </div>
+          <div class="rule-field rule-col-comment" flex
+            ng-if="!dataSource.selectedProfile.hideComment">
+            <input class="rule-input"
+              ng-model="cookie.comment"
+              type="text"
+              aria-label="Cookie comment"
+              placeholder="Comment">
+          </div>
+          <md-button class="md-icon-button rule-col-action rule-remove-btn" md-no-ink
+            aria-label="Remove cookie"
+            ng-click="dataSource.removeCookie(dataSource.selectedProfile.cookies, cookie)">
+            <md-icon md-svg-icon="md-close" class="remove-button-icon"></md-icon>
+          </md-button>
+        </div>
+
+        <div class="rule-table-footer">
+          <md-button class="rule-add-btn" md-no-ink
+            layout="row" layout-align="center center"
+            aria-label="Add cookie"
+            ng-click="dataSource.addCookie(dataSource.selectedProfile.cookies)">
+            <md-icon md-svg-src="images/ic_add_18px.svg"></md-icon>
+            <span>Add cookie</span>
+          </md-button>
+        </div>
+      </div>
+    </section>
+
+    <section class="header-section">
+      <div class="section-title">Response Headers</div>
+      <div class="section-hint">
+        Add HTTP response headers to modify on incoming responses.
+      </div>
+      <div class="rule-table">
+        <div class="rule-table-header" layout="row" layout-align="start center">
+          <span class="rule-col-enabled" aria-hidden="true"></span>
+          <span class="rule-col-name" flex>Name</span>
+          <span class="rule-col-value" flex>Value</span>
+          <span class="rule-col-comment" flex ng-if="!dataSource.selectedProfile.hideComment">Comment</span>
+          <span class="rule-col-action" aria-hidden="true"></span>
+        </div>
+
+        <div class="rule-empty" ng-if="!dataSource.selectedProfile.respHeaders.length">
+          <md-icon md-svg-src="images/ic_add_24px.svg" class="rule-empty-icon"></md-icon>
+          <p>No response headers</p>
+          <span>Click below to add your first response header</span>
+        </div>
+
+        <div ng-repeat="header in dataSource.selectedProfile.respHeaders track by $index"
+          class="rule-row" layout="row" layout-align="start center">
+          <md-checkbox ng-model="header.enabled" md-no-ink
+            class="rule-col-enabled rule-checkbox"
+            aria-label="Enable response header"></md-checkbox>
+          <div class="rule-field rule-col-name" flex>
+            <input class="rule-input"
+              list="response-header-names"
+              ng-model="header.name"
+              type="text"
+              aria-label="Response header name"
+              placeholder="Header name">
+          </div>
+          <div class="rule-field rule-col-value" flex>
+            <input class="rule-input"
+              ng-model="header.value"
+              type="text"
+              aria-label="Response header value"
+              placeholder="Header value">
+          </div>
+          <div class="rule-field rule-col-comment" flex
+            ng-if="!dataSource.selectedProfile.hideComment">
+            <input class="rule-input"
+              ng-model="header.comment"
+              type="text"
+              aria-label="Response header comment"
+              placeholder="Comment">
+          </div>
+          <md-button class="md-icon-button rule-col-action rule-remove-btn" md-no-ink
+            aria-label="Remove response header"
+            ng-click="dataSource.removeHeader(dataSource.selectedProfile.respHeaders, header)">
+            <md-icon md-svg-icon="md-close" class="remove-button-icon"></md-icon>
+          </md-button>
+        </div>
+
+        <div class="rule-table-footer">
+          <md-button class="rule-add-btn" md-no-ink
+            layout="row" layout-align="center center"
+            aria-label="Add response header"
+            ng-click="dataSource.addHeader(dataSource.selectedProfile.respHeaders)">
+            <md-icon md-svg-src="images/ic_add_18px.svg"></md-icon>
+            <span>Add response header</span>
+          </md-button>
+        </div>
+      </div>
+    </section>
+
+    <datalist id="request-header-names">
+      <option ng-repeat="name in autocompleteService.requestHeaderNames" value="{{name}}"></option>
+    </datalist>
+    <datalist id="response-header-names">
+      <option ng-repeat="name in autocompleteService.responseHeaderNames" value="{{name}}"></option>
+    </datalist>
+    <section class="redirect-section">
+      <div class="section-title">Redirect URLs</div>
+      <div class="section-hint">
+        Match a URL with regex in <strong>From</strong>, rewrite in <strong>To</strong>. Use <code>$1</code>, <code>$2</code> for capture groups.
+      </div>
+      <div class="redirect-table">
+        <div class="redirect-table-header" layout="row" layout-align="start center">
+          <span class="redirect-col-enabled" aria-hidden="true"></span>
+          <span class="redirect-col-from" flex>From (regex)</span>
+          <span class="redirect-col-arrow" aria-hidden="true"></span>
+          <span class="redirect-col-to" flex>To (substitution)</span>
+          <span class="redirect-col-action" aria-hidden="true"></span>
+        </div>
+
+        <div class="redirect-empty" ng-if="!dataSource.selectedProfile.redirects.length">
+          <md-icon md-svg-src="images/ic_add_24px.svg" class="redirect-empty-icon"></md-icon>
+          <p>No redirect rules yet</p>
+          <span>Click the button below to add your first rule</span>
+        </div>
+
+        <div ng-repeat="redirect in dataSource.selectedProfile.redirects track by $index"
+          class="redirect-row" layout="row" layout-align="start center">
+          <md-checkbox ng-model="redirect.enabled" md-no-ink
+            class="enable-checkbox redirect-col-enabled"
+            aria-label="Enable redirect rule"></md-checkbox>
+          <div class="redirect-field redirect-col-from" flex>
+            <input class="redirect-input"
+              ng-model="redirect.fromRegex"
+              type="text"
+              aria-label="Redirect from regex"
+              placeholder="^http://localhost:3000/content/(.*)">
+          </div>
+          <span class="redirect-arrow redirect-col-arrow" aria-hidden="true">→</span>
+          <div class="redirect-field redirect-col-to" flex>
+            <input class="redirect-input"
+              ng-model="redirect.toUrl"
+              type="text"
+              aria-label="Redirect to URL"
+              placeholder="https://example.com/content/$1">
+          </div>
+          <md-button class="md-icon-button redirect-col-action redirect-remove-btn" md-no-ink
+            aria-label="Remove redirect rule"
+            ng-click="dataSource.removeRedirect(dataSource.selectedProfile.redirects, redirect)">
+            <md-icon md-svg-icon="md-close"
+              class="remove-button-icon"></md-icon>
+          </md-button>
+        </div>
+
+        <div class="redirect-table-footer">
+          <md-button class="redirect-add-btn" md-no-ink
+            layout="row" layout-align="center center"
+            aria-label="Add redirect rule"
+            ng-click="dataSource.addRedirect(dataSource.selectedProfile.redirects)">
+            <md-icon md-svg-src="images/ic_add_18px.svg"></md-icon>
+            <span>Add redirect rule</span>
+          </md-button>
+        </div>
+      </div>
+    </section>
+    <div ng-if='dataSource.selectedProfile.filters.length'>
+      <div class="section-title">Filters</div>
+      <div ng-repeat="filter in dataSource.selectedProfile.filters track by $index"
+        class="header-row" layout="row">
+        <md-checkbox ng-model="filter.enabled" md-no-ink
+          class="enable-checkbox"
+          aria-label="Enabled"></md-checkbox>
+        <md-select ng-model="filter.type" placeholder="Type"
+          class="filter-type">
+          <md-option value="urls">URL Pattern</md-option>
+          <md-option value="types">Resource Type</md-option>
+        </md-select>
+        <md-autocomplete
+          md-search-text="filter.urlRegex"
+          md-items="[]"
+          ng-if="filter.type == 'urls'"
+          md-floating-label=".*://.*.google.com/.*"
+          placeholder=".*://.*.google.com/.*"
+          class="comment-autocomplete"
+          flex>
+        </md-autocomplete>
+        <md-button class="md-icon-button" aria-label="Help" md-no-ink
+          ng-if="filter.type == 'urls'"
+          ng-click="openLink('https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Regular_Expressions')">
+          <md-icon md-svg-src="images/ic_help_24px.svg"></md-icon>
+        </md-button>
+        <md-select ng-model="filter.resourceType" placeholder="Resource Type" flex
+          ng-if="filter.type == 'types'" multiple="true">
+          <md-option value="main_frame">Main Frame</md-option>
+          <md-option value="sub_frame">Sub Frame</md-option>
+          <md-option value="stylesheet">Stylesheet</md-option>
+          <md-option value="script">Script</md-option>
+          <md-option value="image">Image</md-option>
+          <md-option value="object">Object</md-option>
+          <md-option value="xmlhttprequest">XmlHttpRequest</md-option>
+          <md-option value="other">Other</md-option>
+        </md-select>
+        <md-button class="md-icon-button" md-no-ink
+          ng-click="dataSource.removeFilter(dataSource.selectedProfile.filters, filter)">
+          <md-icon md-svg-icon="md-close"
+            class="remove-button-icon"></md-icon>
+        </md-button>
+      </div>
+    </div>
+  </md-content>
+</body>
